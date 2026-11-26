@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL Shortener</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #f8f7f5; --surface: #ffffff; --surface2: #f1f0ee; --border: #e3e1dd;
+    --fg: #1a1917; --fg2: #6b6760; --fg3: #9e9b96;
+    --accent: #2563eb; --accent-bg: #eff4ff; --accent-hover: #1d4ed8;
+    --success: #16a34a; --success-bg: #f0fdf4;
+    --danger: #dc2626; --danger-bg: #fef2f2;
+    --radius: 10px; --radius-sm: 6px;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110; --surface: #1c1b19; --surface2: #272522; --border: #2e2c29;
+      --fg: #f5f4f2; --fg2: #a8a49e; --fg3: #6b6760;
+      --accent: #3b82f6; --accent-bg: #172035; --accent-hover: #60a5fa;
+      --success: #22c55e; --success-bg: #0d2318;
+      --danger: #f87171; --danger-bg: #2d1515;
+      color-scheme: dark;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5; padding: 32px 16px; min-height: 100vh; }
+  .container { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  .header { display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 36px; height: 36px; background: var(--accent); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .header p { font-size: 13px; color: var(--fg2); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--fg2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 13px; font-weight: 500; color: var(--fg); }
+  .label-hint { font-size: 12px; color: var(--fg3); font-weight: 400; margin-left: 4px; }
+  input, select { width: 100%; padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--fg); font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  input::placeholder { color: var(--fg3); }
+  .url-composer { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); transition: border-color .15s, box-shadow .15s; }
+  .url-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  .domain-select-wrap { position: relative; flex-shrink: 0; border-right: 1px solid var(--border); }
+  .domain-select-wrap select { border: none; border-radius: 0; background: var(--surface2); padding-right: 28px; min-width: 120px; max-width: 200px; box-shadow: none; appearance: none; -webkit-appearance: none; cursor: pointer; color: var(--fg); font-size: 13px; font-family: var(--font-mono); }
+  .domain-select-wrap select:focus { box-shadow: none; }
+  .domain-select-wrap::after { content: ""; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--fg3); pointer-events: none; }
+  .sep { display: flex; align-items: center; padding: 0 6px; color: var(--fg3); font-family: var(--font-mono); font-size: 14px; background: var(--bg); flex-shrink: 0; user-select: none; }
+  .slug-input { flex: 1; border: none; background: transparent; border-radius: 0; padding: 9px 12px 9px 4px; font-family: var(--font-mono); font-size: 13px; min-width: 0; box-shadow: none; }
+  .slug-input:focus { box-shadow: none; }
+  .slug-hint { font-size: 12px; color: var(--fg3); }
+  .domain-manager { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .domain-list { display: flex; flex-direction: column; }
+  .domain-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 13px; }
+  .domain-item:last-child { border-bottom: none; }
+  .domain-item-name { flex: 1; color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 100px; font-family: var(--font-body); }
+  .badge-default { background: var(--accent-bg); color: var(--accent); }
+  .badge-current { background: var(--success-bg); color: var(--success); }
+  .btn-icon { width: 26px; height: 26px; border: none; background: none; color: var(--fg3); cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; transition: background .1s, color .1s; }
+  .btn-icon:hover { background: var(--surface2); color: var(--danger); }
+  .add-domain-row { display: flex; gap: 8px; padding: 10px 12px; background: var(--surface2); border-top: 1px solid var(--border); }
+  .add-domain-row input { flex: 1; background: var(--surface); padding: 7px 10px; font-family: var(--font-mono); font-size: 13px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: background .1s, opacity .1s; white-space: nowrap; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .btn-ghost { background: none; color: var(--fg2); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .submit-row { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+  .error-msg { display: none; font-size: 13px; color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger); padding: 8px 12px; border-radius: var(--radius-sm); }
+  .error-msg.visible { display: block; }
+  .links-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .links-count { font-size: 12px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+  .links-list { display: flex; flex-direction: column; gap: 10px; }
+  .link-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; }
+  .link-favicon { width: 28px; height: 28px; border-radius: 6px; background: var(--surface2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 2px; overflow: hidden; }
+  .link-favicon img { width: 16px; height: 16px; display: block; }
+  .link-favicon-fallback { color: var(--fg3); display: none; }
+  .link-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .short-url { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .short-url a { color: inherit; text-decoration: none; }
+  .short-url a:hover { text-decoration: underline; }
+  .long-url { font-size: 12px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .link-meta { font-size: 11px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+  .link-actions { display: flex; gap: 4px; flex-shrink: 0; align-items: flex-start; }
+  .btn-copy { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; background: var(--accent-bg); color: var(--accent); border: 1px solid transparent; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; cursor: pointer; font-family: var(--font-body); transition: background .1s; white-space: nowrap; }
+  .btn-copy:hover { background: var(--accent); color: #fff; }
+  .btn-copy.copied { background: var(--success-bg); color: var(--success); }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--fg3); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .empty-state svg { opacity: .4; }
+  .section-toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--accent); cursor: pointer; background: none; border: none; padding: 0; font-family: var(--font-body); font-weight: 500; }
+  .section-toggle:hover { color: var(--accent-hover); }
+  .domains-section { display: none; }
+  .domains-section.open { display: flex; flex-direction: column; gap: 10px; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 100; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  @media (max-width: 480px) {
+    .domain-select-wrap select { min-width: 90px; max-width: 140px; font-size: 12px; }
+    .link-card { padding: 12px; gap: 10px; }
+    .link-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div class="logo-mark">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M11 4h5v5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 4L9 11" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>URL Shortener</h1>
+      <p>Shorten with your own domain</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="long-url">Destination URL</label>
+      <input id="long-url" type="url" placeholder="https://example.com/very/long/path" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label>Short URL <span class="label-hint">— choose domain and slug</span></label>
+      <div class="url-composer">
+        <div class="domain-select-wrap">
+          <select id="domain-select"></select>
+        </div>
+        <span class="sep">/</span>
+        <input class="slug-input" id="slug-input" type="text" placeholder="auto" autocomplete="off" spellcheck="false">
+      </div>
+      <span class="slug-hint">Leave blank to generate a random slug</span>
+    </div>
+    <div class="error-msg" id="error-msg"></div>
+    <div class="submit-row">
+      <button class="section-toggle" id="domains-toggle" type="button">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Manage domains
+      </button>
+      <button class="btn btn-primary" id="shorten-btn">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 10L10 6M6 6h4v4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Shorten
+      </button>
+    </div>
+  </div>
+
+  <div class="card domains-section" id="domains-section">
+    <div class="card-title">Your Domains</div>
+    <p style="font-size:13px;color:var(--fg2);line-height:1.6">
+      Your Vercel domain is added automatically. To use a custom domain (e.g. <code style="font-family:var(--font-mono);background:var(--surface2);padding:1px 5px;border-radius:4px">short.yourbrand.com</code>), add it in Vercel's dashboard under <strong>Domains</strong>, then add it here too.
+    </p>
+    <div class="domain-manager">
+      <div class="domain-list" id="domain-list"></div>
+      <div class="add-domain-row">
+        <input type="text" id="new-domain-input" placeholder="short.yourbrand.com" spellcheck="false" autocomplete="off">
+        <button class="btn btn-ghost btn-sm" id="add-domain-btn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="links-header">
+      <span class="card-title">Shortened Links</span>
+      <span class="links-count" id="links-count"></span>
+    </div>
+    <div class="links-list" id="links-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Auto-detect the current domain and use it as default
+  const CURRENT_HOST = window.location.host;
+
+  function loadDomains() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('us_domains') || 'null');
+      if (saved && !saved.includes(CURRENT_HOST)) saved.unshift(CURRENT_HOST);
+      return saved || [CURRENT_HOST];
+    } catch { return [CURRENT_HOST]; }
+  }
+  function saveDomains(d) { try { localStorage.setItem('us_domains', JSON.stringify(d)); } catch {} }
+
+  let domains = loadDomains();
+  let links = [];
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function showError(msg) { const el = document.getElementById('error-msg'); el.textContent = msg; el.classList.add('visible'); }
+  function clearError() { document.getElementById('error-msg').classList.remove('visible'); }
+
+  async function fetchLinks() {
+    try {
+      const r = await fetch('/api/links');
+      links = await r.json();
+    } catch { links = []; }
+    renderLinks();
+  }
+
+  function renderDomainSelect() {
+    const sel = document.getElementById('domain-select');
+    const current = sel.value;
+    sel.innerHTML = domains.map(d => `<option value="${d}"${d === current ? ' selected' : ''}>${d}</option>`).join('');
+    if (!sel.value && domains.length) sel.value = domains[0];
+  }
+
+  function renderDomainManager() {
+    const list = document.getElementById('domain-list');
+    list.innerHTML = domains.map((d, i) =>
+      `<div class="domain-item">
+        <span class="domain-item-name">${d}</span>
+        ${d === CURRENT_HOST ? '<span class="badge badge-current">this site</span>' : ''}
+        ${i === 0 && d !== CURRENT_HOST ? '<span class="badge badge-default">default</span>' : ''}
+        <button class="btn-icon" data-remove="${i}" title="Remove" aria-label="Remove ${d}">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>`
+    ).join('') || '<div class="domain-item" style="color:var(--fg3);font-family:var(--font-body)">No domains</div>';
+
+    list.querySelectorAll('[data-remove]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        domains.splice(parseInt(btn.dataset.remove), 1);
+        saveDomains(domains); renderDomainSelect(); renderDomainManager();
+      });
+    });
+  }
+
+  function formatDate(ts) {
+    const d = new Date(ts), now = new Date(), diff = now - d;
+    if (diff < 60000) return 'just now';
+    if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function getDomain(u) { try { return new URL(u).hostname; } catch { return ''; } }
+
+  const COPY_ICON = `<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M4 4V3a1 1 0 00-1 1H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  const CHECK_ICON = `<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  function renderLinks() {
+    const container = document.getElementById('links-list');
+    const countEl = document.getElementById('links-count');
+    countEl.textContent = links.length ? `${links.length} link${links.length !== 1 ? 's' : ''}` : '';
+
+    if (!links.length) {
+      container.innerHTML = `<div class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect x="6" y="10" width="20" height="20" rx="4" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M22 6h12v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M34 6L18 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <p>No links yet — shorten your first URL above</p>
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = links.map(link => {
+      const shortUrl = `https://${link.domain}/${link.slug}`;
+      const hostname = getDomain(link.url);
+      const encId = encodeURIComponent(link.id);
+      return `<div class="link-card">
+        <div class="link-favicon">
+          <img src="https://www.google.com/s2/favicons?domain=${hostname}&sz=32" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <span class="link-favicon-fallback"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 7h10M7 2a8 8 0 010 10M7 2a8 8 0 000 10" stroke="currentColor" stroke-width="1.2"/></svg></span>
+        </div>
+        <div class="link-info">
+          <div class="short-url"><a href="${shortUrl}" target="_blank" rel="noopener">${shortUrl}</a></div>
+          <div class="long-url" title="${link.url}">${link.url}</div>
+          <div class="link-meta">${formatDate(link.ts)}</div>
+        </div>
+        <div class="link-actions">
+          <button class="btn-copy" data-url="${shortUrl}">${COPY_ICON} Copy</button>
+          <button class="btn-icon" data-delete="${encId}" title="Delete" style="margin-top:1px">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+
+    container.querySelectorAll('.btn-copy').forEach(btn => {
+      btn.addEventListener('click', () => {
+        navigator.clipboard.writeText(btn.dataset.url).then(() => {
+          btn.classList.add('copied'); btn.innerHTML = CHECK_ICON + ' Copied';
+          setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = COPY_ICON + ' Copy'; }, 2000);
+        }).catch(() => showToast('Copy not available — select the URL manually'));
+      });
+    });
+
+    container.querySelectorAll('[data-delete]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await fetch('/api/delete?id=' + btn.dataset.delete, { method: 'DELETE' });
+          await fetchLinks();
+          showToast('Link deleted');
+        } catch { showToast('Could not delete link'); }
+      });
+    });
+  }
+
+  document.getElementById('shorten-btn').addEventListener('click', async () => {
+    clearError();
+    const rawUrl = document.getElementById('long-url').value.trim();
+    const rawSlug = document.getElementById('slug-input').value.trim();
+    const domain = document.getElementById('domain-select').value;
+
+    if (!rawUrl) { showError('Please enter a destination URL.'); return; }
+    if (!domain) { showError('Add at least one domain first.'); return; }
+
+    document.getElementById('shorten-btn').disabled = true;
+    try {
+      const r = await fetch('/api/links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl, slug: rawSlug, domain }),
+      });
+      const data = await r.json();
+      if (!r.ok) { showError(data.error || 'Something went wrong.'); return; }
+      document.getElementById('long-url').value = '';
+      document.getElementById('slug-input').value = '';
+      await fetchLinks();
+      showToast('Link created!');
+    } catch { showError('Could not reach the server.'); }
+    finally { document.getElementById('shorten-btn').disabled = false; }
+  });
+
+  document.getElementById('add-domain-btn').addEventListener('click', addDomain);
+  document.getElementById('new-domain-input').addEventListener('keydown', e => { if (e.key === 'Enter') addDomain(); });
+
+  function addDomain() {
+    const input = document.getElementById('new-domain-input');
+    const raw = input.value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (!raw || domains.includes(raw)) { if (raw) input.select(); return; }
+    domains.push(raw);
+    saveDomains(domains); renderDomainSelect(); renderDomainManager();
+    input.value = '';
+  }
+
+  document.getElementById('domains-toggle').addEventListener('click', () => {
+    document.getElementById('domains-section').classList.toggle('open');
+  });
+
+  ['long-url', 'slug-input'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('shorten-btn').click(); });
+  });
+
+  renderDomainSelect();
+  renderDomainManager();
+  fetchLinks();
+</script>
+</body>
+</html>
