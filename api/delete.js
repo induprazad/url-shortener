@@ -1,12 +1,13 @@
-const URL_ = process.env.UPSTASH_REDIS_REST_URL;
+const BASE = process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
-async function redis(cmd, ...args) {
-  const r = await fetch(`${URL_}/${[cmd, ...args.map(encodeURIComponent)].join('/')}`, {
-    headers: { Authorization: `Bearer ${TOKEN}` },
+async function pipe(commands) {
+  const r = await fetch(`${BASE}/pipeline`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(commands),
   });
-  const json = await r.json();
-  return json.result;
+  return r.json();
 }
 
 export default async function handler(req, res) {
@@ -19,6 +20,9 @@ export default async function handler(req, res) {
   const { id } = req.query;
   if (!id) return res.status(400).json({ error: 'id is required' });
 
-  await redis('del', `link:${id}`);
+  await pipe([
+    ['DEL', `link:${id}`],
+    ['ZREM', 'links_index', id],
+  ]);
   return res.json({ ok: true });
 }
