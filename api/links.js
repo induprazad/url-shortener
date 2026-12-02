@@ -44,7 +44,7 @@ async function createOne(url, rawSlug, domain) {
   const entry = { id: `${domain}/${slug}`, url: destUrl, slug, domain, ts: Date.now() };
   await pipe([
     ['SET', key, JSON.stringify(entry)],
-    ['ZADD', 'links_index', String(entry.ts), `${domain}/${slug}`],
+   ['ZADD', 'links_index', entry.ts, `${domain}/${slug}`],
   ]);
   return entry;
 }
