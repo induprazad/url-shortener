@@ -28,19 +28,33 @@
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; }
   body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5; padding: 32px 16px; min-height: 100vh; }
-  .container { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  .container { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+  /* Header */
   .header { display: flex; align-items: center; gap: 10px; }
   .logo-mark { width: 36px; height: 36px; background: var(--accent); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
   .header p { font-size: 13px; color: var(--fg2); }
+
+  /* Card */
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
   .card-title { font-size: 13px; font-weight: 600; color: var(--fg2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Mode tabs */
+  .mode-tabs { display: flex; gap: 2px; background: var(--surface2); border-radius: var(--radius-sm); padding: 3px; width: fit-content; }
+  .mode-tab { padding: 5px 14px; border-radius: 5px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--fg2); font-family: var(--font-body); transition: background .15s, color .15s; }
+  .mode-tab.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  /* Fields */
   .field { display: flex; flex-direction: column; gap: 6px; }
   label { font-size: 13px; font-weight: 500; color: var(--fg); }
   .label-hint { font-size: 12px; color: var(--fg3); font-weight: 400; margin-left: 4px; }
-  input, select { width: 100%; padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--fg); font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
-  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
-  input::placeholder { color: var(--fg3); }
+  input, select, textarea { width: 100%; padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--fg); font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  input::placeholder, textarea::placeholder { color: var(--fg3); }
+  textarea { resize: vertical; min-height: 110px; font-family: var(--font-mono); font-size: 13px; line-height: 1.7; }
+
+  /* URL composer */
   .url-composer { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); transition: border-color .15s, box-shadow .15s; }
   .url-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
   .domain-select-wrap { position: relative; flex-shrink: 0; border-right: 1px solid var(--border); }
@@ -50,7 +64,9 @@
   .sep { display: flex; align-items: center; padding: 0 6px; color: var(--fg3); font-family: var(--font-mono); font-size: 14px; background: var(--bg); flex-shrink: 0; user-select: none; }
   .slug-input { flex: 1; border: none; background: transparent; border-radius: 0; padding: 9px 12px 9px 4px; font-family: var(--font-mono); font-size: 13px; min-width: 0; box-shadow: none; }
   .slug-input:focus { box-shadow: none; }
-  .slug-hint { font-size: 12px; color: var(--fg3); }
+  .hint { font-size: 12px; color: var(--fg3); }
+
+  /* Domain manager */
   .domain-manager { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
   .domain-list { display: flex; flex-direction: column; }
   .domain-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 13px; }
@@ -63,16 +79,38 @@
   .btn-icon:hover { background: var(--surface2); color: var(--danger); }
   .add-domain-row { display: flex; gap: 8px; padding: 10px 12px; background: var(--surface2); border-top: 1px solid var(--border); }
   .add-domain-row input { flex: 1; background: var(--surface); padding: 7px 10px; font-family: var(--font-mono); font-size: 13px; }
+
+  /* Buttons */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: background .1s, opacity .1s; white-space: nowrap; }
   .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-primary:hover { background: var(--accent-hover); }
   .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
   .btn-sm { padding: 7px 12px; font-size: 13px; }
   .btn-ghost { background: none; color: var(--fg2); border-color: var(--border); }
   .btn-ghost:hover { background: var(--surface2); }
   .submit-row { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+  .section-toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--accent); cursor: pointer; background: none; border: none; padding: 0; font-family: var(--font-body); font-weight: 500; }
+  .section-toggle:hover { color: var(--accent-hover); }
+
+  /* Error */
   .error-msg { display: none; font-size: 13px; color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger); padding: 8px 12px; border-radius: var(--radius-sm); }
   .error-msg.visible { display: block; }
+
+  /* Bulk results */
+  .bulk-results { display: none; flex-direction: column; gap: 8px; }
+  .bulk-results.visible { display: flex; }
+  .bulk-results-header { display: flex; align-items: center; justify-content: space-between; }
+  .bulk-results-title { font-size: 13px; font-weight: 600; color: var(--fg2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .bulk-result-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .bulk-result-row.error { border-color: var(--danger); background: var(--danger-bg); }
+  .bulk-result-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .bulk-short { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bulk-short a { color: inherit; text-decoration: none; }
+  .bulk-short a:hover { text-decoration: underline; }
+  .bulk-orig { font-size: 12px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bulk-error-text { font-size: 13px; color: var(--danger); }
+
+  /* Links list */
   .links-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .links-count { font-size: 12px; color: var(--fg3); font-variant-numeric: tabular-nums; }
   .links-list { display: flex; flex-direction: column; gap: 10px; }
@@ -92,8 +130,6 @@
   .btn-copy.copied { background: var(--success-bg); color: var(--success); }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--fg3); display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .empty-state svg { opacity: .4; }
-  .section-toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--accent); cursor: pointer; background: none; border: none; padding: 0; font-family: var(--font-body); font-weight: 500; }
-  .section-toggle:hover { color: var(--accent-hover); }
   .domains-section { display: none; }
   .domains-section.open { display: flex; flex-direction: column; gap: 10px; }
   .toast { position: fixed; bottom: 24px; right: 24px; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 100; }
@@ -121,23 +157,42 @@
     </div>
   </header>
 
+  <!-- Form card -->
   <div class="card">
-    <div class="field">
-      <label for="long-url">Destination URL</label>
-      <input id="long-url" type="url" placeholder="https://example.com/very/long/path" autocomplete="off" spellcheck="false">
-    </div>
-    <div class="field">
-      <label>Short URL <span class="label-hint">— choose domain and slug</span></label>
-      <div class="url-composer">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tab-single">Single URL</button>
+        <button class="mode-tab" id="tab-bulk">Bulk URLs</button>
+      </div>
+      <div class="url-composer" style="flex:1;min-width:200px">
         <div class="domain-select-wrap">
           <select id="domain-select"></select>
         </div>
         <span class="sep">/</span>
         <input class="slug-input" id="slug-input" type="text" placeholder="auto" autocomplete="off" spellcheck="false">
       </div>
-      <span class="slug-hint">Leave blank to generate a random slug</span>
     </div>
+
+    <!-- Single mode -->
+    <div id="single-mode">
+      <div class="field">
+        <label for="long-url">Destination URL</label>
+        <input id="long-url" type="url" placeholder="https://example.com/very/long/path" autocomplete="off" spellcheck="false">
+      </div>
+      <span class="hint" style="margin-top:-8px">Leave slug blank to auto-generate</span>
+    </div>
+
+    <!-- Bulk mode -->
+    <div id="bulk-mode" style="display:none">
+      <div class="field">
+        <label for="bulk-urls">Destination URLs <span class="label-hint">— one per line</span></label>
+        <textarea id="bulk-urls" placeholder="https://example.com/page-one&#10;https://example.com/page-two&#10;https://example.com/page-three" spellcheck="false"></textarea>
+      </div>
+      <span class="hint" style="margin-top:-8px">Slugs are auto-generated. The slug field above is ignored in bulk mode.</span>
+    </div>
+
     <div class="error-msg" id="error-msg"></div>
+
     <div class="submit-row">
       <button class="section-toggle" id="domains-toggle" type="button">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -145,15 +200,25 @@
       </button>
       <button class="btn btn-primary" id="shorten-btn">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 10L10 6M6 6h4v4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Shorten
+        <span id="shorten-label">Shorten</span>
       </button>
     </div>
   </div>
 
+  <!-- Bulk results -->
+  <div class="bulk-results" id="bulk-results">
+    <div class="bulk-results-header">
+      <span class="bulk-results-title">Bulk Results</span>
+      <button class="btn btn-ghost btn-sm" id="copy-all-btn">Copy all</button>
+    </div>
+    <div id="bulk-results-list"></div>
+  </div>
+
+  <!-- Domain manager -->
   <div class="card domains-section" id="domains-section">
     <div class="card-title">Your Domains</div>
     <p style="font-size:13px;color:var(--fg2);line-height:1.6">
-      Your Vercel domain is added automatically. To use a custom domain (e.g. <code style="font-family:var(--font-mono);background:var(--surface2);padding:1px 5px;border-radius:4px">short.yourbrand.com</code>), add it in Vercel's dashboard under <strong>Domains</strong>, then add it here too.
+      Add any domain you own and have pointed to Vercel. Your Vercel domain is added automatically.
     </p>
     <div class="domain-manager">
       <div class="domain-list" id="domain-list"></div>
@@ -164,9 +229,10 @@
     </div>
   </div>
 
+  <!-- Links list -->
   <div>
     <div class="links-header">
-      <span class="card-title">Shortened Links</span>
+      <span class="card-title">All Links</span>
       <span class="links-count" id="links-count"></span>
     </div>
     <div class="links-list" id="links-list"></div>
@@ -176,7 +242,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // Auto-detect the current domain and use it as default
   const CURRENT_HOST = window.location.host;
 
   function loadDomains() {
@@ -190,18 +255,34 @@
 
   let domains = loadDomains();
   let links = [];
+  let isBulk = false;
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
+    setTimeout(() => t.classList.remove('show'), 2500);
   }
   function showError(msg) { const el = document.getElementById('error-msg'); el.textContent = msg; el.classList.add('visible'); }
   function clearError() { document.getElementById('error-msg').classList.remove('visible'); }
 
+  // Mode tabs
+  document.getElementById('tab-single').addEventListener('click', () => setMode(false));
+  document.getElementById('tab-bulk').addEventListener('click', () => setMode(true));
+  function setMode(bulk) {
+    isBulk = bulk;
+    document.getElementById('tab-single').classList.toggle('active', !bulk);
+    document.getElementById('tab-bulk').classList.toggle('active', bulk);
+    document.getElementById('single-mode').style.display = bulk ? 'none' : '';
+    document.getElementById('bulk-mode').style.display = bulk ? '' : 'none';
+    document.getElementById('slug-input').style.opacity = bulk ? '0.4' : '1';
+    document.getElementById('shorten-label').textContent = bulk ? 'Shorten All' : 'Shorten';
+    clearError();
+  }
+
   async function fetchLinks() {
     try {
       const r = await fetch('/api/links');
+      if (!r.ok) throw new Error();
       links = await r.json();
     } catch { links = []; }
     renderLinks();
@@ -209,8 +290,8 @@
 
   function renderDomainSelect() {
     const sel = document.getElementById('domain-select');
-    const current = sel.value;
-    sel.innerHTML = domains.map(d => `<option value="${d}"${d === current ? ' selected' : ''}>${d}</option>`).join('');
+    const cur = sel.value;
+    sel.innerHTML = domains.map(d => `<option value="${d}"${d === cur ? ' selected' : ''}>${d}</option>`).join('');
     if (!sel.value && domains.length) sel.value = domains[0];
   }
 
@@ -226,7 +307,6 @@
         </button>
       </div>`
     ).join('') || '<div class="domain-item" style="color:var(--fg3);font-family:var(--font-body)">No domains</div>';
-
     list.querySelectorAll('[data-remove]').forEach(btn => {
       btn.addEventListener('click', () => {
         domains.splice(parseInt(btn.dataset.remove), 1);
@@ -245,14 +325,26 @@
 
   function getDomain(u) { try { return new URL(u).hostname; } catch { return ''; } }
 
-  const COPY_ICON = `<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M4 4V3a1 1 0 00-1 1H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
-  const CHECK_ICON = `<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const COPY_SVG = `<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M4 4V3a1 1 0 00-1 1H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  const CHECK_SVG = `<svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  function copyBtn(url) {
+    const btn = document.createElement('button');
+    btn.className = 'btn-copy';
+    btn.innerHTML = COPY_SVG + ' Copy';
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(url).then(() => {
+        btn.classList.add('copied'); btn.innerHTML = CHECK_SVG + ' Copied';
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = COPY_SVG + ' Copy'; }, 2000);
+      }).catch(() => showToast('Select the URL and copy manually'));
+    });
+    return btn;
+  }
 
   function renderLinks() {
     const container = document.getElementById('links-list');
     const countEl = document.getElementById('links-count');
     countEl.textContent = links.length ? `${links.length} link${links.length !== 1 ? 's' : ''}` : '';
-
     if (!links.length) {
       container.innerHTML = `<div class="empty-state">
         <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
@@ -264,12 +356,14 @@
       </div>`;
       return;
     }
-
-    container.innerHTML = links.map(link => {
+    container.innerHTML = '';
+    links.forEach(link => {
       const shortUrl = `https://${link.domain}/${link.slug}`;
       const hostname = getDomain(link.url);
       const encId = encodeURIComponent(link.id);
-      return `<div class="link-card">
+      const card = document.createElement('div');
+      card.className = 'link-card';
+      card.innerHTML = `
         <div class="link-favicon">
           <img src="https://www.google.com/s2/favicons?domain=${hostname}&sz=32" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
           <span class="link-favicon-fallback"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 7h10M7 2a8 8 0 010 10M7 2a8 8 0 000 10" stroke="currentColor" stroke-width="1.2"/></svg></span>
@@ -279,73 +373,114 @@
           <div class="long-url" title="${link.url}">${link.url}</div>
           <div class="link-meta">${formatDate(link.ts)}</div>
         </div>
-        <div class="link-actions">
-          <button class="btn-copy" data-url="${shortUrl}">${COPY_ICON} Copy</button>
-          <button class="btn-icon" data-delete="${encId}" title="Delete" style="margin-top:1px">
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </div>`;
-    }).join('');
-
-    container.querySelectorAll('.btn-copy').forEach(btn => {
-      btn.addEventListener('click', () => {
-        navigator.clipboard.writeText(btn.dataset.url).then(() => {
-          btn.classList.add('copied'); btn.innerHTML = CHECK_ICON + ' Copied';
-          setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = COPY_ICON + ' Copy'; }, 2000);
-        }).catch(() => showToast('Copy not available — select the URL manually'));
-      });
-    });
-
-    container.querySelectorAll('[data-delete]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        try {
-          await fetch('/api/delete?id=' + btn.dataset.delete, { method: 'DELETE' });
-          await fetchLinks();
-          showToast('Link deleted');
-        } catch { showToast('Could not delete link'); }
-      });
+        <div class="link-actions"></div>`;
+      card.querySelector('.link-actions').append(
+        copyBtn(shortUrl),
+        (() => {
+          const b = document.createElement('button');
+          b.className = 'btn-icon'; b.title = 'Delete'; b.style.marginTop = '1px';
+          b.innerHTML = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+          b.addEventListener('click', async () => {
+            await fetch('/api/delete?id=' + encId, { method: 'DELETE' });
+            await fetchLinks(); showToast('Link deleted');
+          });
+          return b;
+        })()
+      );
+      container.appendChild(card);
     });
   }
 
+  // Shorten button
   document.getElementById('shorten-btn').addEventListener('click', async () => {
     clearError();
-    const rawUrl = document.getElementById('long-url').value.trim();
-    const rawSlug = document.getElementById('slug-input').value.trim();
     const domain = document.getElementById('domain-select').value;
-
-    if (!rawUrl) { showError('Please enter a destination URL.'); return; }
     if (!domain) { showError('Add at least one domain first.'); return; }
 
-    document.getElementById('shorten-btn').disabled = true;
-    try {
-      const r = await fetch('/api/links', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: rawUrl, slug: rawSlug, domain }),
-      });
-      const data = await r.json();
-      if (!r.ok) { showError(data.error || 'Something went wrong.'); return; }
-      document.getElementById('long-url').value = '';
-      document.getElementById('slug-input').value = '';
-      await fetchLinks();
-      showToast('Link created!');
-    } catch { showError('Could not reach the server.'); }
-    finally { document.getElementById('shorten-btn').disabled = false; }
+    const btn = document.getElementById('shorten-btn');
+    btn.disabled = true;
+
+    if (isBulk) {
+      const raw = document.getElementById('bulk-urls').value.trim();
+      const urls = raw.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!urls.length) { showError('Paste at least one URL.'); btn.disabled = false; return; }
+
+      try {
+        const r = await fetch('/api/links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ urls, domain }),
+        });
+        const results = await r.json();
+        renderBulkResults(results, urls);
+        await fetchLinks();
+        showToast(`${results.filter(r => !r.error).length} links created`);
+        document.getElementById('bulk-urls').value = '';
+      } catch { showError('Could not reach the server.'); }
+    } else {
+      const rawUrl = document.getElementById('long-url').value.trim();
+      const rawSlug = document.getElementById('slug-input').value.trim();
+      if (!rawUrl) { showError('Please enter a destination URL.'); btn.disabled = false; return; }
+      try {
+        const r = await fetch('/api/links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: rawUrl, slug: rawSlug, domain }),
+        });
+        const data = await r.json();
+        if (!r.ok) { showError(data.error || 'Something went wrong.'); btn.disabled = false; return; }
+        document.getElementById('long-url').value = '';
+        document.getElementById('slug-input').value = '';
+        await fetchLinks();
+        showToast('Link created!');
+      } catch { showError('Could not reach the server.'); }
+    }
+
+    btn.disabled = false;
   });
 
+  function renderBulkResults(results, origUrls) {
+    const wrap = document.getElementById('bulk-results');
+    const list = document.getElementById('bulk-results-list');
+    wrap.classList.add('visible');
+    list.innerHTML = '';
+
+    const allShort = [];
+    results.forEach((result, i) => {
+      const row = document.createElement('div');
+      if (result.error) {
+        row.className = 'bulk-result-row error';
+        row.innerHTML = `<div class="bulk-result-info">
+          <div class="bulk-error-text">${result.error}</div>
+          <div class="bulk-orig">${origUrls[i] || ''}</div>
+        </div>`;
+      } else {
+        const shortUrl = `https://${result.domain}/${result.slug}`;
+        allShort.push(shortUrl);
+        row.className = 'bulk-result-row';
+        row.innerHTML = `<div class="bulk-result-info">
+          <div class="bulk-short"><a href="${shortUrl}" target="_blank" rel="noopener">${shortUrl}</a></div>
+          <div class="bulk-orig">${result.url}</div>
+        </div>`;
+        row.querySelector('.bulk-result-info').after(copyBtn(shortUrl));
+      }
+      list.appendChild(row);
+    });
+
+    document.getElementById('copy-all-btn').onclick = () => {
+      navigator.clipboard.writeText(allShort.join('\n')).then(() => showToast('All copied!'));
+    };
+  }
+
+  // Domain management
   document.getElementById('add-domain-btn').addEventListener('click', addDomain);
   document.getElementById('new-domain-input').addEventListener('keydown', e => { if (e.key === 'Enter') addDomain(); });
-
   function addDomain() {
     const input = document.getElementById('new-domain-input');
     const raw = input.value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
     if (!raw || domains.includes(raw)) { if (raw) input.select(); return; }
-    domains.push(raw);
-    saveDomains(domains); renderDomainSelect(); renderDomainManager();
-    input.value = '';
+    domains.push(raw); saveDomains(domains); renderDomainSelect(); renderDomainManager(); input.value = '';
   }
-
   document.getElementById('domains-toggle').addEventListener('click', () => {
     document.getElementById('domains-section').classList.toggle('open');
   });
